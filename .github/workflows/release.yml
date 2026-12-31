@@ -27,11 +27,10 @@ jobs:
 
           package_version="$(sed -n 's:.*<version>\([^<]*\)</version>.*:\1:p' package-info.xml | head -n 1)"
           smf1_version="$(awk '/<version>/{getline; gsub(/[[:space:]]/, ""); print; exit}' SMF1/tinyportal1090.mod)"
-          smf2_version="$(sed -n 's:.*<version>\([^<]*\)</version>.*:\1:p' SMF2/install.xml | head -n 1)"
           release_version="$(tr -d '[:space:]' < release-version.txt)"
 
-          if [[ -z "$package_version" || "$package_version" != "$smf1_version" || "$package_version" != "$smf2_version" ]]; then
-            echo "package-info.xml, SMF1/tinyportal1090.mod, and SMF2/install.xml must contain the same version."
+          if [[ -z "$package_version" || "$package_version" != "$smf1_version" ]]; then
+            echo "package-info.xml and SMF1/tinyportal1090.mod must contain the same version."
             exit 1
           fi
 
@@ -69,11 +68,11 @@ jobs:
           rm -rf "$staging"
           mkdir -p "$staging"
           cp installation.txt LICENSE README.md package-info.xml "$staging/"
-          cp -R common SMF1 SMF2 "$staging/"
+          cp -R common SMF1 "$staging/"
 
           (
             cd "$staging"
-            zip -X -0 -r "../$archive" installation.txt LICENSE README.md package-info.xml common SMF1 SMF2
+            zip -X -0 -r "../$archive" installation.txt LICENSE README.md package-info.xml common SMF1
           )
 
           expected="$(cd "$staging" && find . -mindepth 1 -printf '%P\n' | sort)"

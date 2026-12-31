@@ -728,6 +728,14 @@ function TPortalDLManager()
 	// load a category
 	elseif($context['TPortal']['dlaction']=='cat')
 	{
+		// Preserve the page and date order used by legacy category links.
+		if (!isset($_GET['p']) && isset($_GET['tpstart']) && is_string($_GET['tpstart'])
+			&& ctype_digit($_GET['tpstart']))
+		{
+			$_GET['p'] = (int) $_GET['tpstart'];
+			if (!isset($_GET['dlsort']))
+				$_GET['dlsort'] = 'created';
+		}
 		// check if sorting is specified
 		if(isset($_GET['dlsort']) && in_array($_GET['dlsort'], array('id', 'name','last_access','created','downloads','authorID')))
 			$context['TPortal']['dlsort'] = $dlsort = $_GET['dlsort'];

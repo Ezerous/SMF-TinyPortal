@@ -2626,20 +2626,20 @@ function dl_recentitems($number='8', $sort='date',$type='array', $cat=0)
 		if($sort=='weekdownloads')
 		$request =  tp_query("SELECT dlm.id, dlm.description, dlm.authorID, dlm.name, dlm.category, dlm.file, dlm.downloads, dlm.views, dlm.icon, dlm.created, dlm.screenshot, dlm.filesize,
 				dlcat.name AS catname, mem.realName
-				FROM (" . $tp_prefix . "dlmanager AS dlm, " . $db_prefix . "members AS mem)
+				FROM " . $tp_prefix . "dlmanager AS dlm
+				LEFT JOIN " . $db_prefix . "members AS mem ON (dlm.authorID=mem.id_member)
 				LEFT JOIN " . $tp_prefix . "dlmanager AS dlcat ON dlcat.id=dlm.category
 				WHERE dlm.type = 'dlitem'
 				AND dlm.category IN (" . implode(',' , $mycats) . ")
-	AND dlm.authorID=mem.id_member
 				" . $sortstring . " LIMIT $number ", __FILE__, __LINE__);
 	else	
 		$request =  tp_query("SELECT dlm.id, dlm.description, dlm.authorID, dlm.name, dlm.category, dlm.file, dlm.downloads, dlm.views, dlm.icon, dlm.created, dlm.screenshot, dlm.filesize,
 	dlcat.name AS catname, mem.realName
-				FROM (" . $tp_prefix . "dlmanager AS dlm, " . $db_prefix . "members AS mem)
+				FROM " . $tp_prefix . "dlmanager AS dlm
+				LEFT JOIN " . $db_prefix . "members AS mem ON (dlm.authorID=mem.id_member)
 				LEFT JOIN " . $tp_prefix . "dlmanager AS dlcat ON dlcat.id=dlm.category
 				WHERE dlm.type = 'dlitem'
 				AND dlm.category IN (" . implode(',' , $mycats) . ")
-	AND dlm.authorID=mem.id_member
 	" . $sortstring . " LIMIT $number ", __FILE__, __LINE__);
 		if(tpdb_num_rows($request)>0)
 		{
@@ -2672,7 +2672,7 @@ function dl_recentitems($number='8', $sort='date',$type='array', $cat=0)
 					'href' => $scripturl.'?action=tpmod;dl=item'.$row['id'],
 					'downloads' => $row['downloads'],
 					'views' => $row['views'],
-					'author' => '<a href="'.$scripturl.'?action=profile;u='.$row['authorID'].'">'.$row['realName'].'</a>',
+					'author' => ($row['realName'] !== null ? '<a href="'.$scripturl.'?action=profile;u='.$row['authorID'].'">'.$row['realName'].'</a>' : $txt['guest_title']),
 					'authorID' => $row['authorID'],
 					'icon' => $row['icon'],
 					'date' => timeformat($row['created']),

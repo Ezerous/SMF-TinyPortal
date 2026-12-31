@@ -2765,7 +2765,7 @@ function art_recentitems($max = 5, $type = 'date' ){
 
 function dl_recentitems($number = 8, $sort = 'date', $type = 'array', $cat = 0)
 {
-	global $boardurl, $context, $scripturl, $smcFunc;
+	global $boardurl, $context, $scripturl, $smcFunc, $txt;
 
 	// collect all categories to search in
 	$mycats = array();
@@ -2801,11 +2801,11 @@ function dl_recentitems($number = 8, $sort = 'date', $type = 'array', $cat = 0)
 				SELECT dlm.id, dlm.description, dlm.author_id as authorID, dlm.name, dlm.category, 
 					dlm.file, dlm.downloads, dlm.views, dlm.author_id as authorID, dlm.icon, 
 					dlm.created, dlm.screenshot, dlm.filesize, dlcat.name AS catname, mem.real_name as realName
-				FROM ({db_prefix}tp_dlmanager AS dlm, {db_prefix}members AS mem)
+				FROM {db_prefix}tp_dlmanager AS dlm
+				LEFT JOIN {db_prefix}members AS mem ON (dlm.author_id = mem.id_member)
 				LEFT JOIN {db_prefix}tp_dlmanager AS dlcat ON dlcat.id = dlm.category
 				WHERE dlm.type = {string:type}
 				AND dlm.category IN ({array_int:cat})
-				AND dlm.author_id = mem.id_member
 				{raw:sort} LIMIT {int:limit}',
 				array('type' => 'dlitem', 'cat' => $mycats, 'sort' => $sortstring, 'limit' => $number)
 			);
@@ -2814,11 +2814,11 @@ function dl_recentitems($number = 8, $sort = 'date', $type = 'array', $cat = 0)
 				SELECT dlm.id, dlm.description, dlm.author_id as authorID, dlm.name, 
 					dlm.category, dlm.file, dlm.downloads, dlm.views, dlm.author_id, dlm.icon, 
 					dlm.created, dlm.screenshot, dlm.filesize, dlcat.name AS catname, mem.real_name as realName
-				FROM ({db_prefix}tp_dlmanager AS dlm, {db_prefix}members AS mem)
+				FROM {db_prefix}tp_dlmanager AS dlm
+				LEFT JOIN {db_prefix}members AS mem ON (dlm.author_id = mem.id_member)
 				LEFT JOIN {db_prefix}tp_dlmanager AS dlcat ON dlcat.id = dlm.category
 				WHERE dlm.type = {string:type}
 				AND dlm.category IN ({array_int:cat})
-				AND dlm.author_id = mem.id_member
 				{raw:sort} LIMIT {int:limit}',
 				array('type' => 'dlitem', 'cat' => $mycats, 'sort' => $sortstring, 'limit' => $number)
 			);
@@ -2853,8 +2853,8 @@ function dl_recentitems($number = 8, $sort = 'date', $type = 'array', $cat = 0)
 					'href' => $scripturl.'?action=tpmod;dl=item'.$row['id'],
 					'downloads' => $row['downloads'],
 					'views' => $row['views'],
-					'author' => '<a href="'.$scripturl.'?action=profile;u='.$row['authorID'].'">'.$row['realName'].'</a>',
-					'authorID' => $row['author_id'],
+					'author' => ($row['realName'] !== null ? '<a href="'.$scripturl.'?action=profile;u='.$row['authorID'].'">'.$row['realName'].'</a>' : $txt['guest_title']),
+					'authorID' => $row['authorID'],
 					'icon' => $row['icon'],
 					'date' => timeformat($row['created']),
 					'screenshot' => $ico ,

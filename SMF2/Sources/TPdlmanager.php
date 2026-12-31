@@ -506,11 +506,11 @@ function TPortalDLManager()
 				SELECT dlm.id, dlm.name, dlm.category, dlm.file, dlm.downloads, dlm.views,
 					dlm.author_id as authorID, dlm.created, dlm.screenshot, dlm.filesize,
 					dlcat.name AS catname, mem.real_name as realName, LEFT(dlm.description,100) as 	description
-				FROM ({db_prefix}tp_dlmanager AS dlm, {db_prefix}members AS mem)
+				FROM {db_prefix}tp_dlmanager AS dlm
+				LEFT JOIN {db_prefix}members AS mem ON (dlm.author_id = mem.id_member)
 				LEFT JOIN {db_prefix}tp_dlmanager AS dlcat ON (dlcat.id = dlm.category)
 				WHERE dlm.type = {string:type}
 				AND dlm.category IN ({array_int:cat})
-				AND dlm.author_id = mem.id_member
 				ORDER BY dlm.created DESC LIMIT 6',
 				array('type' => 'dlitem', 'cat' => $mycats)
 			);
@@ -546,7 +546,7 @@ function TPortalDLManager()
 						'href' => $scripturl.'?action=tpmod;dl=item'.$row['id'],
 						'downloads' => $row['downloads'],
 						'views' => $row['views'],
-						'author' => '<a href="'.$scripturl.'?action=profile;u='.$row['authorID'].'">'.$row['realName'].'</a>',
+						'author' => ($row['realName'] !== null ? '<a href="'.$scripturl.'?action=profile;u='.$row['authorID'].'">'.$row['realName'].'</a>' : $txt['guest_title']),
 						'authorID' => $row['authorID'],
 						'date' => timeformat($row['created']),
 						'screenshot' => $ico,
@@ -561,11 +561,11 @@ function TPortalDLManager()
 				SELECT dlm.id, dlm.name, dlm.category, dlm.file, dlm.downloads, dlm.views,
 					dlm.author_id as authorID, dlm.created, dlm.filesize, dlcat.name AS catname, 
 					mem.real_name as realName
-				FROM ({db_prefix}tp_dlmanager AS dlm, {db_prefix}members AS mem)
+				FROM {db_prefix}tp_dlmanager AS dlm
+				LEFT JOIN {db_prefix}members AS mem ON (dlm.author_id = mem.id_member)
 				LEFT JOIN {db_prefix}tp_dlmanager AS dlcat ON dlcat.id = dlm.category
 				WHERE dlm.type = {string:type}
 				AND dlm.category IN ({array_string:cat})
-				AND dlm.author_id = mem.id_member
 				ORDER BY dlm.downloads DESC LIMIT 10',
 				array('type' => 'dlitem', 'cat' => $mycats)
 			);
@@ -590,7 +590,7 @@ function TPortalDLManager()
 						'href' => $scripturl.'?action=tpmod;dl=item'.$row['id'],
 						'downloads' => $row['downloads'],
 						'views' => $row['views'],
-						'author' => '<a href="'.$scripturl.'?action=profile;u='.$row['authorID'].'">'.$row['realName'].'</a>',
+						'author' => ($row['realName'] !== null ? '<a href="'.$scripturl.'?action=profile;u='.$row['authorID'].'">'.$row['realName'].'</a>' : $txt['guest_title']),
 						'authorID' => $row['authorID'],
 						'date' => timeformat($row['created']),
 						'catname' => $row['catname'],
@@ -608,14 +608,14 @@ function TPortalDLManager()
 				SELECT dlm.id, dlm.name, dlm.category, dlm.file, data.downloads, dlm.views, 
 					dlm.author_id as authorID, dlm.created, dlm.screenshot, dlm.filesize,
 					dlcat.name AS catname, mem.real_name as realName
-				FROM ({db_prefix}tp_dlmanager AS dlm, {db_prefix}tp_dldata AS data, {db_prefix}members AS mem)
+				FROM ({db_prefix}tp_dlmanager AS dlm, {db_prefix}tp_dldata AS data)
+				LEFT JOIN {db_prefix}members AS mem ON (dlm.author_id = mem.id_member)
 				LEFT JOIN {db_prefix}tp_dlmanager AS dlcat ON dlcat.id = dlm.category
 				WHERE dlm.type = {string:type}
 				AND dlm.category IN ({array_string:cat})
 				AND data.item = dlm.id
 				AND data.year = {int:yr}
 				AND data.week = {int:week}
-				AND dlm.author_id = mem.id_member
 				ORDER BY data.downloads DESC LIMIT 10',
 				array('type' => 'dlitem', 'cat' => $mycats, 'yr' => $year, 'week' => $week)
 			);
@@ -650,7 +650,7 @@ function TPortalDLManager()
 						'href' => $scripturl.'?action=tpmod;dl=item'.$row['id'],
 						'downloads' => $row['downloads'],
 						'views' => $row['views'],
-						'author' => '<a href="'.$scripturl.'?action=profile;u='.$row['authorID'].'">'.$row['realName'].'</a>',
+						'author' => ($row['realName'] !== null ? '<a href="'.$scripturl.'?action=profile;u='.$row['authorID'].'">'.$row['realName'].'</a>' : $txt['guest_title']),
 						'authorID' => $row['authorID'],
 						'date' => timeformat($row['created']),
 						'screenshot' => $ico,
@@ -722,10 +722,10 @@ function TPortalDLManager()
 				$item =	$context['TPortal']['dl_featured'];
 				$request = $smcFunc['db_query']('', '
 					SELECT dl.* , dl.author_id as authorID, m.real_name as realName
-					FROM ({db_prefix}tp_dlmanager AS dl, {db_prefix}members AS m)
+					FROM {db_prefix}tp_dlmanager AS dl
+					LEFT JOIN {db_prefix}members AS m ON (dl.author_id = m.id_member)
 					WHERE dl.type = {string:type}
 					AND dl.id = {int:item}
-					AND dl.author_id = m.id_member
 					LIMIT 1',
 					array('type' => 'dlitem', 'item' => $item)
 				);
@@ -776,7 +776,7 @@ function TPortalDLManager()
 						'views' => $row['views'],
 						'link' => $row['link'],
 						'date_last' => $row['last_access'],
-						'author' => $row['realName'],
+						'author' => ($row['realName'] !== null ? '<a href="'.$scripturl.'?action=profile;u='.$row['authorID'].'">'.$row['realName'].'</a>' : $txt['guest_title']),
 						'authorID' => $row['authorID'],
 						'screenshot' => $row['screenshot'],
 						'sshot' => $decideshot,
@@ -822,14 +822,14 @@ function TPortalDLManager()
 		$request = $smcFunc['db_query']('', '
 			SELECT dlm.id, dlm.name, dlm.category, dlm.file, data.downloads, dlm.views, dlm.author_id as authorID, dlm.created, dlm.screenshot, dlm.filesize,
 			dlcat.name AS catname, mem.real_name as realName
-			FROM ({db_prefix}tp_dlmanager AS dlm, {db_prefix}tp_dldata AS data, {db_prefix}members AS mem)
+			FROM ({db_prefix}tp_dlmanager AS dlm, {db_prefix}tp_dldata AS data)
+			LEFT JOIN {db_prefix}members AS mem ON (dlm.author_id = mem.id_member)
 			LEFT JOIN {db_prefix}tp_dlmanager AS dlcat ON dlcat.id=dlm.category
 			WHERE dlm.type = {string:type}
 			AND (dlm.category = {int:cat} OR dlm.parent = {int:cat})
 			AND data.item = dlm.id
 			AND data.year = {int:year}
 			AND data.week = {int:week}
-			AND dlm.author_id = mem.id_member
 			ORDER BY data.downloads DESC LIMIT 10',
 			array('type' => 'dlitem', 'cat' => $currentcat, 'year' => $year, 'week' => $week)
 		);
@@ -854,7 +854,7 @@ function TPortalDLManager()
 					'href' => $scripturl.'?action=tpmod;dl=item'.$row['id'],
 					'downloads' => $row['downloads'],
 					'views' => $row['views'],
-					'author' => '<a href="'.$scripturl.'?action=profile;u='.$row['authorID'].'">'.$row['realName'].'</a>',
+					'author' => ($row['realName'] !== null ? '<a href="'.$scripturl.'?action=profile;u='.$row['authorID'].'">'.$row['realName'].'</a>' : $txt['guest_title']),
 					'authorID' => $row['authorID'],
 					'date' => timeformat($row['created']),
 					'screenshot' => !empty($row['screenshot']) ? $row['screenshot'] : '' ,
@@ -1039,7 +1039,7 @@ function TPortalDLManager()
 						'link' => $row['link'],
 						'created' => $row['created'],
 						'date_last' => $row['last_access'],
-						'author' => '<a href="'.$scripturl.'?action=profile;u='.$row['authorID'].'">'.$row['realName'].'</a>',
+						'author' => ($row['realName'] !== null ? '<a href="'.$scripturl.'?action=profile;u='.$row['authorID'].'">'.$row['realName'].'</a>' : $txt['guest_title']),
 						'authorID' => $row['authorID'],
 						'screenshot' => $row['screenshot'],
 						'sshot' => $decideshot,
@@ -1358,7 +1358,7 @@ function TPortalDLManager()
 					'views' => $row['views'],
 					'link' => $row['link'],
 					'date_last' => $row['last_access'],
-					'author' => $row['realName'],
+					'author' => ($row['realName'] !== null ? '<a href="'.$scripturl.'?action=profile;u='.$row['authorID'].'">'.$row['realName'].'</a>' : $txt['guest_title']),
 					'authorID' => $row['authorID'],
 					'screenshot' => $row['screenshot'],
 					'sshot' => $decideshot,
@@ -1548,7 +1548,7 @@ function TPdlresults()
 				'downloads' => $row['downloads'],
 				'name' => $row['name'],
 				'body' => $row['body'],
-				'author' => '<a href="'.$scripturl.'?action=profile;u='.$row['authorID'].'">'.$row['realName'].'</a>',
+				'author' => ($row['realName'] !== null ? '<a href="'.$scripturl.'?action=profile;u='.$row['authorID'].'">'.$row['realName'].'</a>' : $txt['guest_title']),
 			);
 		}
 		$smcFunc['db_free_result']($request);
@@ -3041,11 +3041,11 @@ function TPortalDLAdmin()
 		// fetch items within a category
 		$request = $smcFunc['db_query']('', '
 			SELECT dl.*, dl.author_id as authorID,m.real_name as realName
-			FROM ({db_prefix}tp_dlmanager AS dl, {db_prefix}members AS m)
+			FROM {db_prefix}tp_dlmanager AS dl
+			LEFT JOIN {db_prefix}members AS m ON (dl.author_id = m.id_member)
 			WHERE abs(dl.category) = {int:cat}
 			AND dl.type = {string:type}
 			AND dl.subitem = {int:sub}
-			AND dl.author_id = m.id_member
 			ORDER BY dl.id DESC',
 			array('cat' => $cat, 'type' => 'dlitem', 'sub' => 0)
 		);
@@ -3062,7 +3062,7 @@ function TPortalDLAdmin()
 					'filesize' => floor($row['filesize'] / 1024),
 					'views' => $row['views'],
 					'authorID' => $row['authorID'],
-					'author' => '<a href="'.$scripturl.'?action=profile;u='.$row['authorID'].'">'.$row['realName'].'</a>',
+					'author' => ($row['realName'] !== null ? '<a href="'.$scripturl.'?action=profile;u='.$row['authorID'].'">'.$row['realName'].'</a>' : $txt['guest_title']),
 					'created' => timeformat($row['created']),
 					'last_access' => timeformat($row['last_access']),
 					'description' => $row['description'],
@@ -3151,10 +3151,10 @@ function TPortalDLAdmin()
 		$context['TPortal']['dl_admitems'] = array();
 		$request = $smcFunc['db_query']('', '
 			SELECT dl.id, dl.name, dl.file, dl.created, dl.filesize, dl.author_id as authorID, m.real_name as realName
-			FROM ({db_prefix}tp_dlmanager AS dl, {db_prefix}members AS m)
+			FROM {db_prefix}tp_dlmanager AS dl
+			LEFT JOIN {db_prefix}members AS m ON (dl.author_id = m.id_member)
 			WHERE dl.type = {string:type}
-			AND dl.category < 0
-			AND dl.author_id = m.id_member',
+			AND dl.category < 0',
 			array('type' => 'dlitem')
 		);
 		if($smcFunc['db_num_rows']($request) > 0)
@@ -3168,7 +3168,7 @@ function TPortalDLAdmin()
 					'file' => $row['file'],
 					'filesize' => floor($row['filesize'] / 1024),
 					'href' => $scripturl.'?action=tpmod;dl=adminitem'.$row['id'],
-					'author' => '<a href="'.$scripturl.'?action=profile;u='.$row['authorID'].'">'.$row['realName'].'</a>',
+					'author' => ($row['realName'] !== null ? '<a href="'.$scripturl.'?action=profile;u='.$row['authorID'].'">'.$row['realName'].'</a>' : $txt['guest_title']),
 					'date' => timeformat($row['created']),
 				);
 				$submitted[] = $row['id'];
@@ -3375,7 +3375,8 @@ function TPortalDLAdmin()
 				$smcFunc['db_free_result']($request);
 			}
 			else
-				$context['TPortal']['admcurrent']['member'] = '-' . $txt['guest_title'] . '-';
+				$context['TPortal']['admcurrent']['member'] = $authorID > 0 ? (isset($txt['tp-deleted-user']) ? $txt['tp-deleted-user'] : 'Deleted user') : $txt['guest_title'];
+			$context['TPortal']['admcurrent']['member'] .= ' (ID: ' . (int) $authorID . ')';
 		}
 		// check to see if its child
 		$parents = array();

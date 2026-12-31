@@ -19,6 +19,7 @@
 global $scripturl;
 
 $txt['tp-authorID'] = 'Author';
+$txt['tp-deleted-user'] = 'Deleted user';
 $txt['tp-created'] = 'Created';
 $txt['tp-dladmin'] = 'Administration';
 $txt['tp-dldownloads'] = 'Downloads';

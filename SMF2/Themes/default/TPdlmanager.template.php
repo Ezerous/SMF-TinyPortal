@@ -64,7 +64,7 @@ function template_main()
 			
 			echo '	
 			<h4 class="h4dl"><a href="' . $scripturl . '?action=tpmod;dl=item'.$context['TPortal']['featured']['id'].'">' . $context['TPortal']['featured']['name'] . '</a></h4>
-			<span class="middletext">'. $txt['tp-uploadedby'] . ' <a href="' . $scripturl . '?action=profile;u=' . $context['TPortal']['featured']['authorID'].'">' . $context['TPortal']['featured']['author'].'</a></span>
+			<span class="middletext">'. $txt['tp-uploadedby'] . ' ' . $context['TPortal']['featured']['author'].'</span>
 			<p>' . $context['TPortal']['featured']['description'] , '</p>
 		</div>';
 		}
